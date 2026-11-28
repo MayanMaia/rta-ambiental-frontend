@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useParams, useNavigate } from 'react-router-dom'
 import { Suspense, lazy, useEffect, useState } from 'react'
 
 import PublicLayout  from './layouts/PublicLayout'
@@ -25,6 +25,26 @@ const AdminServicos   = lazy(() => import('./pages/admin/Servicos'))
 const AdminMensagens  = lazy(() => import('./pages/admin/Mensagens'))
 const AdminCandidatos = lazy(() => import('./pages/admin/Candidatos'))
 const AdminUsuarios   = lazy(() => import('./pages/admin/Usuarios'))
+
+// Restaura a rota original salva pelo 404.html do GitHub Pages
+function GitHubPagesRedirectHandler() {
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    const redirect = sessionStorage.redirect
+    if (redirect) {
+      delete sessionStorage.redirect
+      const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+      const url = new URL(redirect)
+      const route = url.pathname.startsWith(base)
+        ? url.pathname.slice(base.length) || '/'
+        : url.pathname
+      navigate(route + url.search + url.hash, { replace: true })
+    }
+  }, [navigate])
+
+  return null
+}
 
 function LegacyServicoRedirect() {
   const { slug } = useParams()
@@ -56,6 +76,7 @@ function LegacyServicoRedirect() {
 export default function App() {
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
+      <GitHubPagesRedirectHandler />
       <Suspense fallback={<LoadingSpinner />}>
         <Routes>
           {/* Rotas públicas */}
@@ -63,8 +84,10 @@ export default function App() {
             <Route index                          element={<Home />} />
             <Route path="sobre"                   element={<Sobre />} />
             <Route path="engenharia"              element={<Engenharia />} />
-            <Route path="tecnologia"             element={<Servicos categoria="tecnologia" />} />
-            <Route path="tecnologia/:slug"       element={<ServicoDetalhe categoria="tecnologia" />} />
+            <Route path="tecnologia"              element={<Servicos categoria="tecnologia" />} />
+            <Route path="tecnologia/:slug"        element={<ServicoDetalhe categoria="tecnologia" />} />
+            <Route path="ambiental"               element={<Servicos categoria="tecnologia" />} />
+            <Route path="ambiental/:slug"         element={<ServicoDetalhe categoria="tecnologia" />} />
             <Route path="consultoria"             element={<Servicos categoria="consultoria" />} />
             <Route path="consultoria/:slug"       element={<ServicoDetalhe categoria="consultoria" />} />
             <Route path="news"                    element={<News />} />
