@@ -37,6 +37,7 @@ jobs:
       - name: Gerar build de produção
         env:
           VITE_USE_MOCKS: true
+          VITE_BASE: /rta-ambiental-frontend/
         run: npm run build
 
       - name: Adicionar fallback das rotas
